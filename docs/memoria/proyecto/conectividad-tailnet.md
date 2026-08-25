@@ -15,7 +15,7 @@ de forma limpia y segura, vía **Tailscale** (malla WireGuard). Es la vía (a) d
 | Nodo | IP tailnet | Qué es |
 |------|-----------|--------|
 | `iot-cartago-agrovoltaic` | `ip-tailnet-cartago` | **Server LIVE de Cartago** (`iot-mainserver`, Ubuntu, user `embebidos`). Fuente VIVA: PostgreSQL 14 nativo, DB `control`. **NUEVO 2026-07-23: recién metido a la tailnet** (antes solo AnyDesk — ver [[agrodash]]). |
-| `izack-rig` | `ip-tailnet-replica` | Rig con la **copia restaurada** del dump de AgroDash (contenedor `agrodash-pg`, DB `agrodash_control`, snapshot 2026-06-30). Entorno de pruebas del Comparador. |
+| `izack-rig` | `ip-tailnet-replica` | Rig con la **copia restaurada** del dump de AgroDash (contenedor `agrodash-pg`, DB `agrodash_control`, snapshot 2026-06-30). Entorno de pruebas del Agente Histórico. |
 | `izacks-macbook-pro` | `ip-tailnet-mac` | Mac del usuario. |
 | `iphone182` | `ip-tailnet-movil` | Offline. |
 | `agrovoltaic-etl` (servidor VisioneFlow) | `ip-tailnet-etl` | `ip-servidor-visioneflow` / `api.flow.example.com` (Linux, `deploy`). **En la tailnet desde 2026-07-23**, tagueada `tag:agrovoltaic-etl`. Consumidor read-only. |

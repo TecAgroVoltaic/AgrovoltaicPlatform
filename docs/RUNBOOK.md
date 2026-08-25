@@ -29,7 +29,7 @@ Ninguno está en el repo. Antes de levantar nada, conseguí:
 | `DATABASE_URL` (raíz) | Supabase de AgroVoltaic (store) | `.env` de la raíz, gestor de secretos |
 | `ANTHROPIC_API_KEY` | los dos agentes | `forecast.env` en el servidor |
 | `FORECAST_API_KEY` | proteger el sidecar | `forecast.env` en el servidor |
-| `ANALIZADOR_API_KEY` | proteger el analizador | entorno del contenedor en el servidor |
+| `HISTORICO_API_KEY` | proteger el analizador | entorno del contenedor en el servidor |
 | `DEBUGGER_PASSWORD` | entrar a la consola | `.env.local` (local) |
 | `DEBUGGER_SESSION_SECRET` | firmar la cookie de sesión | idem |
 
@@ -58,7 +58,7 @@ Idempotente, seguro de correr N veces. Crea las tablas del agente y las vistas d
 
 ```bash
 set -a; . .env; set +a
-psql "$DATABASE_URL" -f agente-pronostico/sql/schema_supabase.sql
+psql "$DATABASE_URL" -f agente-predictivo/sql/schema_supabase.sql
 ```
 
 ## 4. Réplica de AgroDash (la fuente de la ingesta)
@@ -70,7 +70,7 @@ pedilo o traelo del servidor).
 **Local:**
 
 ```bash
-./agente-pronostico/scripts/agrodash_local.sh     # cluster en :5433, restaura si falta
+./agente-predictivo/scripts/agrodash_local.sh     # cluster en :5433, restaura si falta
 ```
 
 **En el servidor** (así está hoy):
@@ -97,10 +97,10 @@ Tarda ~1 min y ocupa **5 GB**. El puerto queda atado al loopback: no se expone.
 Local, para desarrollo:
 
 ```bash
-cd agente-pronostico && pip install -e ".[dev,service]"
-uvicorn pronostico.api:app --port 8000
+cd agente-predictivo && pip install -e ".[dev,service]"
+uvicorn predictivo.api:app --port 8000
 
-cd agente-analizador && pip install -e ".[dev,service]"
+cd agente-historico && pip install -e ".[dev,service]"
 uvicorn analizador.api:app --port 8010
 ```
 
@@ -109,12 +109,12 @@ En el servidor se despliegan como contenedores. El del pronóstico:
 ```bash
 # 1) subir el código (no está en ningún remoto git)
 rsync -az -e "ssh -i ~/.ssh/llave-servidor.pem" --exclude .venv --exclude __pycache__ \
-  agente-pronostico/ deploy@ip-servidor-visioneflow:/home/deploy/forecast/agente-pronostico/
+  agente-predictivo/ deploy@ip-servidor-visioneflow:/home/deploy/forecast/agente-predictivo/
 
 # 2) reconstruir (en el servidor el binario es docker-compose, con guion)
 ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow '
   cd /home/deploy/runtime/repo-visioneflow
-  FORECAST_BUILD_CONTEXT=/home/deploy/forecast/agente-pronostico \
+  FORECAST_BUILD_CONTEXT=/home/deploy/forecast/agente-predictivo \
     docker-compose -f docker-compose.forecast.yml up -d --build'
 ```
 
@@ -125,7 +125,7 @@ ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow '
 ## 6. Los temporizadores de la ingesta
 
 ```bash
-scp -i ~/.ssh/llave-servidor.pem agente-pronostico/deploy/systemd/*.{service,timer} \
+scp -i ~/.ssh/llave-servidor.pem agente-predictivo/deploy/systemd/*.{service,timer} \
   deploy@ip-servidor-visioneflow:/tmp/
 ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow '
   sudo cp /tmp/forecast-*.{service,timer} /etc/systemd/system/ &&
@@ -133,7 +133,7 @@ ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow '
   sudo systemctl enable --now forecast-etl.timer forecast-refresh.timer'
 ```
 
-Detalle y diagnóstico: `agente-pronostico/deploy/systemd/README.md`.
+Detalle y diagnóstico: `agente-predictivo/deploy/systemd/README.md`.
 
 ## 7. La consola
 
@@ -151,8 +151,8 @@ desarrollo deja pasar). Para levantar **todo local** en vez de usar el servidor:
 
 ```bash
 # tests (no necesitan credenciales ni red)
-cd agente-pronostico && pytest -q      # 117
-cd agente-analizador && pytest -q      #  24
+cd agente-predictivo && pytest -q      # 117
+cd agente-historico && pytest -q      #  24
 cd mvp-debugger && npm run build && ./scripts/smoke-auth.sh   # 9 casos
 
 # salud del sistema en producción

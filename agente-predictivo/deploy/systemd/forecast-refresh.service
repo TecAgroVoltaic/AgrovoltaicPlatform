@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresca el sidecar /forecast (recrea el contenedor -> re-consulta la DB viva de Cartago)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+SupplementaryGroups=docker
+WorkingDirectory=/home/deploy/runtime/repo-visioneflow
+Environment=FORECAST_BUILD_CONTEXT=/home/deploy/forecast/agente-predictivo
+ExecStart=/usr/local/bin/docker-compose -f docker-compose.forecast.yml up -d --force-recreate
