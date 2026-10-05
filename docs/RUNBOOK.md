@@ -133,6 +133,22 @@ ssh -i ~/.ssh/llave-servidor.pem $S '
 > Los dos usan `network_mode: host` y **atan uvicorn a `127.0.0.1`**. No se publican:
 > quien los expone es nginx, y sólo bajo `/predictivo/` y `/historico/` con `x-api-key`.
 
+El del analizador (compose propio en `agente-analizador/deploy/`, host-net :8010, nginx `/analizador/`):
+
+```bash
+rsync -az -e "ssh -i ~/.ssh/llave-servidor.pem" --exclude .venv --exclude __pycache__ --exclude .env \
+  --exclude '*.egg-info' agente-analizador/ deploy@ip-servidor-visioneflow:/home/deploy/analizador/agente-analizador/
+scp -i ~/.ssh/llave-servidor.pem agente-analizador/deploy/docker-compose.analizador.yml deploy@ip-servidor-visioneflow:/home/deploy/analizador/
+# analizador.env (NO versionado) en /home/deploy/analizador: DATABASE_URL, ANALIZADOR_API_KEY, ANTHROPIC_API_KEY, DATA_*
+ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow \
+  'cd /home/deploy/analizador && docker-compose -f docker-compose.analizador.yml up -d --build'
+curl -s https://api.flow.example.com/analizador/health
+```
+
+La consola en Vercel (`agrovoltaic-consola`) le pega con `HISTORICO_URL`/`HISTORICO_API_KEY`
+(ver `docs/memoria/proyecto/mvp-debugger.md`). Estado real del servidor el 2026-09-11:
+`docs/memoria/proyecto/estado-servidor-2026-09-11.md`.
+
 ## 6. Los temporizadores de la ingesta
 
 ```bash
