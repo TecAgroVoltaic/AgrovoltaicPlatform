@@ -40,15 +40,15 @@ El resto del runbook funciona igual con (a) o (b); solo cambia `forecast.env` y 
 
 ### 1. Subir el código del agente al servidor
 
-`agente-pronostico/` NO está en ningún remoto git (vive dentro del working tree de
+`agente-predictivo/` NO está en ningún remoto git (vive dentro del working tree de
 AgroVoltaic, sin trackear). Se sube por rsync (incluye `data/` para el modo demo):
 
 ```bash
 ssh -i ~/.ssh/llave-servidor.pem deploy@ip-servidor-visioneflow "mkdir -p /home/deploy/forecast"
 rsync -av -e "ssh -i ~/.ssh/llave-servidor.pem" \
   --exclude .venv --exclude __pycache__ --exclude .pytest_cache \
-  /Users/izack/Visione/AgroVoltaic/agente-pronostico/ \
-  deploy@ip-servidor-visioneflow:/home/deploy/forecast/agente-pronostico/
+  /Users/izack/Visione/AgroVoltaic/agente-predictivo/ \
+  deploy@ip-servidor-visioneflow:/home/deploy/forecast/agente-predictivo/
 ```
 
 ### 2. Publicar los cambios del Backend (nginx + modelos)
@@ -76,10 +76,17 @@ openssl rand -hex 32   # pegar el resultado en FORECAST_API_KEY
 
 ```bash
 cd /home/deploy/runtime/repo-visioneflow
-FORECAST_BUILD_CONTEXT=/home/deploy/forecast/agente-pronostico \
-  docker compose -f docker-compose.forecast.yml up -d --build
+FORECAST_BUILD_CONTEXT=/home/deploy/forecast/agente-predictivo \
+  /usr/local/bin/docker-compose -f docker-compose.forecast.yml up -d --build --force-recreate
 docker ps --format '{{.Names}} {{.Status}}' | grep forecast   # espera: healthy
 ```
+
+> **Corrección (2026-08-24):** en ese servidor el plugin `docker compose` **no existe**; lo que
+> hay es el binario suelto `/usr/local/bin/docker-compose`, que es además el que usa
+> `forecast-refresh.service`. Escribir `docker compose` no falla con un error claro: imprime
+> la ayuda de `docker` y no despliega nada.
+> `--force-recreate` es necesario cuando solo cambió el código: sin él, compose puede dejar
+> el contenedor viejo corriendo si considera que la config no cambió.
 
 (Modo demo (b): antes de levantar, descomentar el bloque `volumes:` del compose.)
 
@@ -102,7 +109,7 @@ carpeta **Agent Tools › HTTP**) conectado al `aiAgent` por el handle **`tool`*
 **Nodo `aiAgent`:**
 - Modelo: `claude-haiku-4-5` (disponible en el dropdown tras el paso 2).
 - System prompt: copiar **verbatim** el `SYSTEM_PROMPT` de
-  `agente-pronostico/src/pronostico/agent/prompts.py`.
+  `agente-predictivo/src/predictivo/agent/prompts.py`.
 
 **Nodo `httpRequestTool` (la instancia "forecast"), campo por campo en el modal:**
 
