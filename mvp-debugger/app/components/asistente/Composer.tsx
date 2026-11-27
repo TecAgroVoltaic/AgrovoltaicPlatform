@@ -116,7 +116,6 @@ export function Composer({ busy, onSend, onCancel, showIntents }: ComposerProps)
           <kbd className={styles.kbd}>Enter</kbd> envía · <kbd className={styles.kbd}>Shift</kbd>+
           <kbd className={styles.kbd}>Enter</kbd> salto de línea
         </span>
-        <span className={styles.disclaimer}>Responde con los mismos algoritmos de las vistas · sin datos inventados</span>
       </div>
     </>
   );
